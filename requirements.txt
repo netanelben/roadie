@@ -1,0 +1,16 @@
+# Python 3.11+ (tested on 3.13). System tools: ffmpeg (required), tesseract (for free OCR)
+#   brew install ffmpeg tesseract
+rapidfuzz>=3.9
+numpy>=1.26
+librosa>=0.10
+mutagen>=1.47
+Pillow>=10.0
+pytesseract>=0.3.10
+python-dotenv>=1.0
+spotdl>=4.2
+# optional: Claude vision OCR (only used if ANTHROPIC_API_KEY is set)
+anthropic>=0.75
+pydantic>=2.0
+# optional, better key/BPM detection if a wheel exists for your Python: essentia
+# dev
+pytest>=8.0
