@@ -146,11 +146,22 @@ locally: download the zip, unzip it into this folder, then run `import` and `exp
 
 **Docker:** `docker build -t roadie . && docker run -p 8000:8000 -e ROADIE_PASSWORD=… -v roadie-data:/data roadie`
 
-**Railway:** the repo has a `Dockerfile` and `railway.json` (health check on `/health`).
-Create a service from the repo, attach a **volume mounted at `/data`**, set `ROADIE_PASSWORD`
-in the service variables, and generate a domain. Keep it at **one replica**: jobs run inside the
-app process and the volume can only be attached to one instance. YouTube sometimes blocks
-downloads from cloud IPs; untick "Download" on upload and run `download` locally if that happens.
+**Railway:** the service is described in `.railway/railway.py` (Railway's infrastructure-as-code:
+Dockerfile build, `/health` check, one replica, a 5 GB volume mounted at `/data`). Variables are
+*unmanaged*, so `ROADIE_PASSWORD` and API keys are set in the Railway dashboard and applying the
+file never touches them.
+
+```bash
+.venv/bin/pip install -r .railway/requirements.txt   # Railway's Python IaC SDK
+railway up --detach                                   # deploy the code in this folder
+PATH=.venv/bin:$PATH railway config plan              # preview infrastructure changes
+PATH=.venv/bin:$PATH railway config apply             # apply them
+```
+
+`.railwayignore` keeps local data, screenshots and downloads out of uploads. Keep it at **one
+replica**: jobs run inside the app process and the volume attaches to one instance. YouTube
+sometimes blocks downloads from cloud IPs; untick "Download" on upload and run `download`
+locally if that happens.
 
 ## Tests
 
