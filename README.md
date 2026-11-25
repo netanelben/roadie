@@ -122,6 +122,36 @@ Nothing needs an account by default. Optional settings (see `.env.example`):
 | `DJ_SPOTDL_COOKIE_FILE` | 256 kbps downloads (YouTube Music Premium) | your Premium sub |
 | `SPOTIFY_CLIENT_ID/SECRET` | your own Spotify app if spotDL's shared keys get rate-limited | free |
 
+## Web app (phone upload) & Railway
+
+`roadie/web.py` is a small password-protected web app around the same pipeline: upload
+screenshots from your phone, watch progress, open the song list, fix `tracks.csv` and re-run,
+download everything as a zip.
+
+```bash
+ROADIE_DEV=1 .venv/bin/python -m uvicorn roadie.web:app --port 8000   # local, no password
+```
+
+Each set gets its own folder under `ROADIE_DATA` (default `./data`): `sets/<id>/input/screenshots/`
+and `sets/<id>/output/`. Jobs run one at a time as `roadie.py` sub-processes, so the web app and
+the command line behave identically. rekordbox needs the audio on your computer, so finish a set
+locally: download the zip, unzip it into this folder, then run `import` and `export`.
+
+| setting | what for |
+|---|---|
+| `ROADIE_PASSWORD` | **required** — HTTP Basic login (any username). Without it every page returns 503 (unless `ROADIE_DEV=1`) |
+| `ROADIE_DATA` | where sets are stored (`/data` in Docker) |
+| `ROADIE_MAX_UPLOAD_MB` | per-screenshot limit, default 25 |
+| everything in `.env.example` | same as the command line (spotDL, Spotify app, Claude vision) |
+
+**Docker:** `docker build -t roadie . && docker run -p 8000:8000 -e ROADIE_PASSWORD=… -v roadie-data:/data roadie`
+
+**Railway:** the repo has a `Dockerfile` and `railway.json` (health check on `/health`).
+Create a service from the repo, attach a **volume mounted at `/data`**, set `ROADIE_PASSWORD`
+in the service variables, and generate a domain. Keep it at **one replica**: jobs run inside the
+app process and the volume can only be attached to one instance. YouTube sometimes blocks
+downloads from cloud IPs; untick "Download" on upload and run `download` locally if that happens.
+
 ## Tests
 
 ```bash

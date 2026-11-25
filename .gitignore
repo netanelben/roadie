@@ -7,3 +7,5 @@ input/screenshots/*
 input/purchased/*
 !input/**/.gitkeep
 .DS_Store
+data/
+data-dev/

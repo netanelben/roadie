@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "roadie-web",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": ["-m", "uvicorn", "roadie.web:app", "--port", "8765"],
+      "port": 8765,
+      "env": {"ROADIE_DEV": "1", "ROADIE_DATA": "data-dev"}
+    }
+  ]
+}
