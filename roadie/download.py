@@ -161,6 +161,8 @@ def run(jobs: int = 2, retry_failed: bool = False, analyzer: str = "auto",
 
     todo = []
     for t in tracks:
+        if t.sources.startswith("spotify:"):
+            continue  # synced from Spotify: buy these, never download them
         if only and only.lower() not in t.display.lower():
             continue
         path = find_download(t.id)

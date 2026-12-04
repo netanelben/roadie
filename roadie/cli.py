@@ -49,6 +49,10 @@ def main(argv: list[str] | None = None) -> int:
     _add_order(sub.add_parser("order", help="3. harmonic ordering -> setlist.md/.csv"))
     _add_buylist(sub.add_parser("buylist", help="4. song list / shopping page -> buylist.html"))
 
+    p = sub.add_parser("analyze", help="key/BPM from files in input/purchased/ -> tracks.csv")
+    p.add_argument("--delete", action="store_true", help="delete the audio files afterwards")
+    p.add_argument("--analyzer", choices=["auto", "librosa", "essentia"], default="auto")
+
     p = sub.add_parser("import", help="5. purchased WAVs (+ spotDL fallback) -> output/set/")
     p.add_argument("--no-analyze", action="store_true", help="skip key/BPM re-analysis")
     p.add_argument("--no-spectrum", action="store_true", help="skip the lossy-source spectrum check")
@@ -75,6 +79,9 @@ def main(argv: list[str] | None = None) -> int:
         if a.cmd == "download" or (a.cmd == "run" and not a.skip_download):
             from . import download
             download.run(jobs=a.jobs, retry_failed=a.retry_failed, analyzer=a.analyzer, only=a.only)
+        if a.cmd == "analyze":
+            from . import analyze
+            analyze.run(analyzer=a.analyzer, delete=a.delete)
         if a.cmd in ("order", "run"):
             from . import order
             order.run(start=a.start, bpm_min=a.bpm_min, bpm_max=a.bpm_max, depth=a.depth,

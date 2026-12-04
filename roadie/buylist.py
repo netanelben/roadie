@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import logging
+import re
 from urllib.parse import quote_plus
 
 from .config import PATHS
@@ -103,9 +104,13 @@ def run(title: str = "Song list") -> None:
     esc = html.escape
     items = []
     n_buy = 0
+    synced = False
     for r in rows:
         downloaded = r.get("download_status") == "downloaded"
-        status = "ok" if downloaded else "buy"
+        purchased = r.get("download_status") == "purchased"
+        from_spotify = (r.get("sources") or "").startswith("spotify:")
+        synced = synced or from_spotify
+        status = "ok" if downloaded or purchased else "buy"
         n_buy += status == "buy"
         cover = PATHS.covers / f"{r['id']}.jpg"
         img = (f'<img class="cover" loading="lazy" src="covers/{esc(r["id"])}.jpg" alt="">'
@@ -116,11 +121,15 @@ def run(title: str = "Song list") -> None:
         cam = f" · {esc(r['camelot'])}" if r.get("camelot") else ""
         bpm = esc(r.get("bpm") or "?")
         stat = (f'<span class="chip ok">downloaded · {esc(r.get("download_quality") or "")}</span>'
-                if downloaded else '<span class="chip buy">buy — download failed</span>'
+                if downloaded else f'<span class="chip ok">bought · {esc(r.get("download_quality") or "")}</span>'
+                if purchased else '<span class="chip buy">to buy</span>' if from_spotify else '<span class="chip buy">buy — download failed</span>'
                 if r.get("download_status") == "failed" else '<span class="chip buy">not downloaded</span>')
         trans = f'<span class="chip tr">{esc(r.get("transition_icon", ""))} {esc(r.get("transition", ""))}</span>'
         links = "".join(f'<a href="{esc(u)}" target="_blank" rel="noopener">{esc(name)}</a>'
                         for name, u in store_links(r["artist"], r["title"], r.get("mix", "")).items())
+        url = r.get("spotify_url") or ""
+        if from_spotify and re.fullmatch(r"https://open\.spotify\.com/track/[A-Za-z0-9]+", url):
+            links = f'<a href="{url}" target="_blank" rel="noopener">Open in Spotify</a>' + links
         query = f"{r['artist']} - {r['title']}" + (f" ({r['mix']})" if r.get("mix") else "")
         items.append(f"""
 <div class="row" data-id="{esc(r['id'])}" data-status="{status}" data-query="{esc(query)}">
@@ -134,6 +143,12 @@ def run(title: str = "Song list") -> None:
   <div class="actions">{links}<label class="tick"><input type="checkbox"> bought</label></div>
 </div>""")
 
+    note = ("<b>Buy WAV (or AIFF), not MP3.</b> Track list from Spotify; key and BPM come from files "
+            "you bought. Upload purchases on the set's page." if synced else
+            "<b>Buy WAV (or AIFF), not MP3.</b> spotDL downloads are lossy (YouTube Music AAC) — "
+            "fine for prep and auditioning, but buy the lossless file for anything you'll play out. "
+            "Put purchases in <code>input/purchased/</code> and run <code>python roadie.py import</code>.")
+    only = "only show tracks to buy" if synced else "only show tracks that failed to download"
     page = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -141,11 +156,9 @@ def run(title: str = "Song list") -> None:
 <body><main>
 <h1>{esc(title)}</h1>
 <p class="sub">{len(rows)} tracks in set order · {n_buy} need buying · <span id="count"></span></p>
-<div class="note"><b>Buy WAV (or AIFF), not MP3.</b> spotDL downloads are lossy (YouTube Music AAC) —
-fine for prep and auditioning, but buy the lossless file for anything you'll play out.
-Put purchases in <code>input/purchased/</code> and run <code>python roadie.py import</code>.</div>
+<div class="note">{note}</div>
 <div class="bar">
-  <label><input type="checkbox" id="onlybuy"> only show tracks that failed to download</label>
+  <label><input type="checkbox" id="onlybuy"> {only}</label>
   <label><input type="checkbox" id="hide"> hide bought</label>
   <button id="export" type="button">copy bought list</button>
 </div>

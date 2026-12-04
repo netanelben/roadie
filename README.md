@@ -139,10 +139,30 @@ locally: download the zip, unzip it into this folder, then run `import` and `exp
 
 | setting | what for |
 |---|---|
-| `ROADIE_PASSWORD` | **required** — HTTP Basic login (any username). Without it every page returns 503 (unless `ROADIE_DEV=1`) |
+| `ROADIE_PASSWORD` | **required** — admin login. Without it (and without Spotify sign-in) every page returns 503, unless `ROADIE_DEV=1` |
 | `ROADIE_DATA` | where sets are stored (`/data` in Docker) |
 | `ROADIE_MAX_UPLOAD_MB` | per-screenshot limit, default 25 |
 | everything in `.env.example` | same as the command line (spotDL, Spotify app, Claude vision) |
+
+### Spotify sign-in (invitation only)
+
+People you invite can sign in with Spotify, import playlists they own or collaborate on, and refresh
+them later without losing edits. Synced sets are never downloaded with spotDL: they get a buy list,
+and key/BPM come from bought files they upload (deleted after analysis). Each person sees only their
+own sets; "Disconnect Spotify" deletes theirs. Screenshot sets stay with the admin password.
+
+1. Create an app at developer.spotify.com (development mode: 5 users, the owner needs Premium).
+   Redirect URI: `https://<your domain>/spotify/callback`
+   (locally `http://127.0.0.1:<port>/spotify/callback`, not `localhost`).
+2. Add each person in the app's User Management.
+3. Set the variables:
+
+| setting | what for |
+|---|---|
+| `ROADIE_SPOTIFY_CLIENT_ID` | the app's Client ID (PKCE: no client secret is used) |
+| `ROADIE_SPOTIFY_ALLOW` | invited Spotify IDs, comma-separated; someone not listed is shown theirs |
+| `ROADIE_PUBLIC_URL` | site origin; on Railway it defaults to the Railway domain |
+| `ROADIE_SPOTIFY_DEMO=1` | previews: made-up Spotify accounts behind `ROADIE_PASSWORD`; ignored once a Client ID is set |
 
 **Docker:** `docker build -t roadie . && docker run -p 8000:8000 -e ROADIE_PASSWORD=… -v roadie-data:/data roadie`
 

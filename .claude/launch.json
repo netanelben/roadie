@@ -4,9 +4,36 @@
     {
       "name": "roadie-web",
       "runtimeExecutable": ".venv/bin/python",
-      "runtimeArgs": ["-m", "uvicorn", "roadie.web:app", "--port", "8765"],
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "roadie.web:app",
+        "--port",
+        "8765"
+      ],
       "port": 8765,
-      "env": {"ROADIE_DEV": "1", "ROADIE_DATA": "data-dev"}
+      "env": {
+        "ROADIE_DEV": "1",
+        "ROADIE_DATA": "data-dev"
+      }
+    },
+    {
+      "name": "roadie-spotify-demo",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "roadie.web:app",
+        "--port",
+        "8766"
+      ],
+      "port": 8766,
+      "url": "http://127.0.0.1:8766",
+      "env": {
+        "ROADIE_DEV": "1",
+        "ROADIE_SPOTIFY_DEMO": "1",
+        "ROADIE_DATA": "data-dev/spotify-demo"
+      }
     }
   ]
 }

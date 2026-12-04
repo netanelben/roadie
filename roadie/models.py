@@ -21,11 +21,11 @@ class Track:
     featuring: str = ""
     spotify_url: str = ""        # optional: exact track for spotDL instead of a search
     confidence: float = 1.0
-    sources: str = ""            # screenshot file names, ';'-separated
+    sources: str = ""            # screenshot names, ';'-separated, or spotify:<playlist id>
     key: str = ""                # musical notation (Am, F#)
     bpm: str = ""                # kept as string so blanks survive CSV round trips
     key_source: str = ""         # "" / manual / analysis
-    download_status: str = ""    # "" / downloaded / failed / skipped
+    download_status: str = ""    # "" / downloaded / failed / skipped / purchased
     download_path: str = ""
     download_quality: str = ""   # e.g. "aac 128 kbps"
     matched_as: str = ""         # what spotDL actually matched
